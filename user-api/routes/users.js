@@ -1,18 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const db1 = require('../config/db1');
-const db2 = require('../config/db2');
-
-// GET all users
-router.get('/', async (req, res) => {
-    try {
-        const [rows] = await db.query('SELECT * FROM users');
-        res.json(rows);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Internal server error' });
-    }
-});
+const {masterDB, slaveDB} = require('../config/db');
+// const db2 = require('../config/db2');
+require('dotenv').config();
 
 // POST a new user
 router.post('/', async (req, res) => {
@@ -24,7 +14,7 @@ router.post('/', async (req, res) => {
             return res.status(400).json({ error: 'Name, email, and location are required' });
         }
 
-        const [result] = await db1.query(
+        const [result] = await masterDB.query(
             'INSERT INTO users (name, email, location) VALUES (?, ?, ?)',
             [name, email, location]
         );
@@ -43,5 +33,18 @@ router.post('/', async (req, res) => {
         res.status(500).json({ error: 'Internal server error' });
     }
 });
+
+// GET all users
+router.get('/', async (req, res) => {
+    try {
+        const [rows] = await slaveDB.query('SELECT * FROM users');
+        console.log(rows);
+        res.json(rows);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+});
+
 
 module.exports = router;

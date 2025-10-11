@@ -6,4 +6,4 @@ create table if not exists users(
     email VARCHAR(60),
     location VARCHAR(60),
     age int
-)
+);
